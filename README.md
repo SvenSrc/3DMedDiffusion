@@ -4,6 +4,12 @@
 
 This project was developed as part of a research paper (T3200) at DHBW Mosbach/Bad-Mergentheim.
 
+📄 **Paper:** [Generative KI für 3D-Medizinbildgebung mittels Diffusionsmodelle](Generative%20KI%20f%C3%BCr%203D-Medizinbildgebung%20mittels%20Diffusionsmodelle.pdf) (PDF, in German)
+
+> **Abstract:** The lack of medical training data limits the training of AI models in radiology. Synthetic data offer a possible solution. This thesis investigates whether a diffusion model can generate realistic synthetic 3D brain MRIs. Based on the BraTS 2023 dataset an unconditional baseline model is built, analysed in ablation studies and compared across four sampling methods. In addition, a two-stage class-to-mask-to-MRI pipeline is developed that generates fully synthetic volumes containing a tumor. Evaluation is performed quantitatively (FID, SSIM, PSNR, LPIPS) and qualitatively against the real dataset. The working models reach FID values around 25 and produce visually plausible, anatomically brain-like volumes. The pipeline matches the unconditional baseline. The main limitation is a systematic underestimation of tumor size by roughly a factor of two. Overall, the thesis shows that diffusion-based 3D synthesis is a realistic way to mitigate the data shortage, provided such biases are addressed.
+
+**Status:** Project completed, June 2026.
+
 This repo is free to use.
 
 ---
@@ -16,6 +22,28 @@ The core idea is a 3D UNet-based denoising diffusion probabilistic model (DDPM) 
 - **class2mask**: generates a plausible tumor segmentation mask conditioned on a size class (small / medium / large)
 
 Combined into a **pipeline**: given a desired tumor size class, the model first generates a segmentation map, places it anatomically and then generates a full brain MRI around it.
+
+---
+
+## Results
+
+A selection of figures from the paper (figure labels are in German). All figures and result tables are in [`Values/Paper Results/`](Values/Paper%20Results/).
+
+**Unconditional generation:** six random baseline samples each at 32³ (top) and 48³ (bottom), DDPM sampler, axial middle slice.
+
+<img src="Values/Paper%20Results/samples_32_vs_48.png" alt="Baseline samples at 32³ and 48³" width="800">
+
+**Sampler comparison:** the 32³ baseline decoded from identical starting noise with DDPM (250 steps), DDIM (50), DPM-Solver++ (25) and UniPC (10).
+
+<img src="Values/Paper%20Results/samples_sampler_compare_32.png" alt="The four samplers compared on the 32³ baseline" width="700">
+
+**Tumor pipeline:** generated tumor mask (left), generated T1n volume (middle) and overlay (right) for each size class, UniPC sampler.
+
+<img src="Values/Paper%20Results/samples_pipeline_grid.png" alt="Pipeline outputs per tumor size class" width="400">
+
+**3D view:** isosurface rendering of a real BraTS volume (top) and a pipeline volume (bottom), tumor mask in red.
+
+<img src="Values/Paper%20Results/isosurface_pipeline.png" alt="3D isosurface of a real and a generated volume with tumor" width="700">
 
 ---
 
@@ -88,8 +116,10 @@ Combined into a **pipeline**: given a desired tumor size class, the model first 
 │   ├── Model Training Values/      # Training configs, loss curves, stats
 │   ├── Sample Generation Values/   # Generated .nii.gz samples per sampler
 │   ├── Sample Evaluation Results/  # Computed evaluation metrics
+│   ├── Paper Results/              # Figures and result tables used in the paper
 │   └── Tumor Sizes/                # TNM-based size classification labels
-└── T3200/                      # Thesis LaTeX source
+├── Generative KI für 3D-Medizinbildgebung mittels Diffusionsmodelle.pdf   # Paper (German)
+└── README.md
 ```
 
 ---
@@ -164,15 +194,3 @@ Classifier-Free Guidance with `guidance_scale=3.0` is applied at each conditiona
 The notebooks use standard PyTorch and medical imaging libraries. A `environment.json` with the exact package versions used for each experiment is saved alongside each model's training config.
 
 Key dependencies: `torch` · `nibabel` · `diffusers` · `torchmetrics` · `lpips`
-
----
-
-## To-do
-
-[] Translate into english
-
----
-
-## Version
-
-1.0 - Finalizing, no major changes will occur to the code and paper itself.
